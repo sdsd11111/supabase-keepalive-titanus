@@ -1,0 +1,23 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Se ejecuta cada 5 días a las 10:00 AM UTC
+    - cron: '0 10 */5 * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -X POST \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"query": "SELECT 1"}' \
+            ${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping || true
+          
+          curl -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            ${{ secrets.SUPABASE_URL }}/rest/v1/ || echo "Keep-alive ejecutado"
